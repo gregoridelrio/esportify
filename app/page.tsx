@@ -2,6 +2,7 @@ import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/home/hero"
 import { SearchBar } from "@/components/home/search-bar"
 import { Filters } from "@/components/home/filters"
+import { CourtList } from "@/components/home/court-list"
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         <Hero />
         <SearchBar />
         <Filters />
+        <CourtList />
       </main>
     </div>
   )
