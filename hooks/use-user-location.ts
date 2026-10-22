@@ -1,23 +1,25 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 type UserLocation = {
   latitude: number
   longitude: number
 }
 
-export function useUserLocation() {
+export function useUserLocation(autoRequest = true) {
   const [location, setLocation] = useState<UserLocation | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const requestLocation = useCallback(() => {
     if (!navigator.geolocation) {
       setError("Tu navegador no admite la geolocalización.")
-      setLoading(false)
       return
     }
+
+    setLoading(true)
+    setError(null)
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -39,5 +41,11 @@ export function useUserLocation() {
     )
   }, [])
 
-  return { location, loading, error }
+  useEffect(() => {
+    if (autoRequest) {
+      requestLocation()
+    }
+  }, [autoRequest, requestLocation])
+
+  return { location, loading, error, requestLocation }
 }

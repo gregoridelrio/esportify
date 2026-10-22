@@ -1,8 +1,6 @@
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/home/hero"
-import { SearchBar } from "@/components/home/search-bar"
-import { Filters } from "@/components/home/filters"
-import { CourtList } from "@/components/home/court-list"
+import { NearbyCourts } from "@/components/home/nearby-courts"
 
 export default function Home() {
   return (
@@ -11,9 +9,7 @@ export default function Home() {
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 md:gap-8 md:px-10 md:py-10">
         <Hero />
-        <SearchBar />
-        <Filters />
-        <CourtList />
+        <NearbyCourts />
       </main>
     </div>
   )

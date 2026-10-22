@@ -1,6 +1,5 @@
 "use client"
 
-import { useUserLocation } from "@/hooks/use-user-location"
 import { calculateDistance } from "@/lib/distance"
 import {
   Bookmark,
@@ -49,9 +48,14 @@ const courts = [
   },
 ]
 
+type CourtListProps = {
+  location: {
+    latitude: number
+    longitude: number
+  } | null
+}
 
-export function CourtList() {
-  const { location, loading, error } = useUserLocation()
+export function CourtList({ location }: CourtListProps) {
 
   return (
     <section
@@ -127,18 +131,14 @@ export function CourtList() {
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#006b47]">
                     <MapPin size={15} />
-                    {loading
-                      ? "Calculando..."
-                      : location
-                        ? `A ${calculateDistance(location, {
-                            latitude: court.latitude,
-                            longitude: court.longitude,
-                          }).toLocaleString("es-ES", {
-                            maximumFractionDigits: 1,
-                          })} km`
-                        : error
-                          ? "Distancia no disponible"
-                          : "Distancia no disponible"}
+                    {location
+                      ? `A ${calculateDistance(location, {
+                          latitude: court.latitude,
+                          longitude: court.longitude,
+                        }).toLocaleString("es-ES", {
+                          maximumFractionDigits: 1,
+                        })} km`
+                      : "Pulsa Cerca de mí"}
                   </span>
 
                   <button
