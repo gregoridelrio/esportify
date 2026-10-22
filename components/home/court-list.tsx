@@ -1,3 +1,7 @@
+"use client"
+
+import { useUserLocation } from "@/hooks/use-user-location"
+import { calculateDistance } from "@/lib/distance"
 import {
   Bookmark,
   Droplets,
@@ -13,6 +17,8 @@ const courts = [
     sport: "Ping Pong",
     neighborhood: "Poblenou",
     address: "Parc del Poblenou, Barcelona",
+    latitude: 41.3996,
+    longitude: 2.2047,
     description:
       "Un espacio al aire libre para disfrutar de una partida de ping-pong con amigos.",
     amenities: ["Fuente de agua"],
@@ -23,6 +29,8 @@ const courts = [
     sport: "Calistenia",
     neighborhood: "Gràcia",
     address: "Parc de la Creueta del Coll, Barcelona",
+    latitude: 41.4185,
+    longitude: 2.1485,
     description:
       "Entrena al aire libre y aprovecha las instalaciones para tu rutina de ejercicio.",
     amenities: ["Espacio al aire libre"],
@@ -33,13 +41,18 @@ const courts = [
     sport: "Petanca",
     neighborhood: "Eixample",
     address: "Barcelona",
+    latitude: 41.3874,
+    longitude: 2.1686,
     description:
       "Un lugar para reunirse, practicar petanca y disfrutar del deporte en el barrio.",
     amenities: ["Espacio al aire libre"],
   },
 ]
 
+
 export function CourtList() {
+  const { location, loading, error } = useUserLocation()
+
   return (
     <section
       id="explorar"
@@ -114,7 +127,18 @@ export function CourtList() {
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#006b47]">
                     <MapPin size={15} />
-                    A 1,2 km
+                    {loading
+                      ? "Calculando..."
+                      : location
+                        ? `A ${calculateDistance(location, {
+                            latitude: court.latitude,
+                            longitude: court.longitude,
+                          }).toLocaleString("es-ES", {
+                            maximumFractionDigits: 1,
+                          })} km`
+                        : error
+                          ? "Distancia no disponible"
+                          : "Distancia no disponible"}
                   </span>
 
                   <button
