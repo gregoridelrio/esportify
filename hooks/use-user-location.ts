@@ -1,13 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 
 type UserLocation = {
   latitude: number
   longitude: number
 }
 
-export function useUserLocation(autoRequest = true) {
+export function useUserLocation() {
   const [location, setLocation] = useState<UserLocation | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,12 +40,6 @@ export function useUserLocation(autoRequest = true) {
       },
     )
   }, [])
-
-  useEffect(() => {
-    if (autoRequest) {
-      requestLocation()
-    }
-  }, [autoRequest, requestLocation])
 
   return { location, loading, error, requestLocation }
 }

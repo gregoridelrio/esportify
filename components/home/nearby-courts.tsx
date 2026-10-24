@@ -6,7 +6,7 @@ import { Filters } from "@/components/home/filters"
 import { CourtList } from "@/components/home/court-list"
 
 export function NearbyCourts() {
-  const { location, loading, requestLocation } = useUserLocation(false)
+  const { location, loading, requestLocation } = useUserLocation()
 
   return (
     <>
