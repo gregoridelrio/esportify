@@ -56,6 +56,21 @@ type CourtListProps = {
 }
 
 export function CourtList({ location }: CourtListProps) {
+  const sortedCourts = location
+    ? [...courts].sort((a, b) => {
+        const distanceA = calculateDistance(location, {
+          latitude: a.latitude,
+          longitude: a.longitude,
+        })
+
+        const distanceB = calculateDistance(location, {
+          latitude: b.latitude,
+          longitude: b.longitude,
+        })
+
+        return distanceA - distanceB
+      })
+    : courts
 
   return (
     <section
@@ -64,7 +79,7 @@ export function CourtList({ location }: CourtListProps) {
       className="space-y-6"
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {courts.map((court) => (
+        {sortedCourts.map((court) => (
           <article
             key={court.id}
             className="group flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
