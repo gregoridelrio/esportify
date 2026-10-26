@@ -9,6 +9,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import {
+  Menu,
+  Volleyball,
+  Compass,
+  Map,
+  Users,
+  Bookmark,
+  MapPin,
+} from "lucide-react"
+
 
 export function Navbar() {
   return (
@@ -17,7 +27,7 @@ export function Navbar() {
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2 group">
           <div className="w-9 h-9 rounded-xl bg-[#006b47] flex items-center justify-center text-white shadow-sm group-hover:bg-[#00875a] transition-colors">
-            <span className="material-symbols-outlined text-[22px]">sports_handball</span>
+            <Volleyball size={22} />
           </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold tracking-tight text-[#131b2e]">Esportify</span>
@@ -76,7 +86,7 @@ export function Navbar() {
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger className="p-2 rounded-lg text-[#131b2e] hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer inline-flex items-center justify-center border-0 outline-none" aria-label="Abrir menú de navegación">
-                <span className="material-symbols-outlined text-2xl pointer-events-none">menu</span>
+                <Menu size={24} className="pointer-events-none" />
               </SheetTrigger>
               
               {/* 
@@ -93,7 +103,7 @@ export function Navbar() {
                   <SheetHeader className="text-left pb-4 border-b border-gray-200/60">
                     <SheetTitle className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-[#006b47] flex items-center justify-center text-white">
-                        <span className="material-symbols-outlined text-lg">sports_handball</span>
+                        <Volleyball size={20} />
                       </div>
                       <span className="text-lg font-bold text-[#131b2e]">Esportify</span>
                     </SheetTitle>
@@ -105,35 +115,35 @@ export function Navbar() {
                       href="#explorar"
                       className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#eaedff] text-[#006b47] font-semibold text-sm transition-colors"
                     >
-                      <span className="material-symbols-outlined text-xl">explore</span>
+                      <Compass size={20} />
                       <span>Explorar Spots</span>
                     </Link>
                     <Link
                       href="#mapa"
                       className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-gray-700 font-semibold text-sm hover:bg-gray-200/50 hover:text-[#131b2e] transition-colors"
                     >
-                      <span className="material-symbols-outlined text-xl">map</span>
+                      <Map size={20} />
                       <span>Mapa Interactivo</span>
                     </Link>
                     <Link
                       href="#comunidad"
                       className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-gray-700 font-semibold text-sm hover:bg-gray-200/50 hover:text-[#131b2e] transition-colors"
                     >
-                      <span className="material-symbols-outlined text-xl">group</span>
+                      <Users size={20} />
                       <span>Comunidad y Retos</span>
                     </Link>
                     <Link
                       href="#guardados"
                       className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-gray-700 font-semibold text-sm hover:bg-gray-200/50 hover:text-[#131b2e] transition-colors"
                     >
-                      <span className="material-symbols-outlined text-xl">bookmark</span>
+                      <Bookmark size={20} />
                       <span>Mis Guardados</span>
                     </Link>
                     <Link
                       href="#anadir"
                       className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-gray-700 font-semibold text-sm hover:bg-gray-200/50 hover:text-[#131b2e] transition-colors"
                     >
-                      <span className="material-symbols-outlined text-xl">add_location_alt</span>
+                      <MapPin size={20} />
                       <span>Añadir Nuevo Spot</span>
                     </Link>
                   </nav>

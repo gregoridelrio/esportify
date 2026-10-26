@@ -1,7 +1,6 @@
 "use client"
 
 import { LocateFixed, Search } from "lucide-react"
-import { useUserLocation } from "@/hooks/use-user-location"
 
 type SearchBarProps = {
   loading: boolean

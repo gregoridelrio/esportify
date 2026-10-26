@@ -6,7 +6,6 @@ import {
   Droplets,
   MapPin,
   Navigation,
-  Star,
 } from "lucide-react"
 
 const courts = [
