@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+import { supabase } from "@/lib/supabase"
 import { calculateDistance } from "@/lib/distance"
 import {
   Bookmark,
@@ -8,44 +10,17 @@ import {
   Navigation,
 } from "lucide-react"
 
-const courts = [
-  {
-    id: 1,
-    name: "Mesas de ping-pong del parque",
-    sport: "Ping Pong",
-    neighborhood: "Poblenou",
-    address: "Parc del Poblenou, Barcelona",
-    latitude: 41.3996,
-    longitude: 2.2047,
-    description:
-      "Un espacio al aire libre para disfrutar de una partida de ping-pong con amigos.",
-    amenities: ["Fuente de agua"],
-  },
-  {
-    id: 2,
-    name: "Zona de calistenia",
-    sport: "Calistenia",
-    neighborhood: "Gràcia",
-    address: "Parc de la Creueta del Coll, Barcelona",
-    latitude: 41.4185,
-    longitude: 2.1485,
-    description:
-      "Entrena al aire libre y aprovecha las instalaciones para tu rutina de ejercicio.",
-    amenities: ["Espacio al aire libre"],
-  },
-  {
-    id: 3,
-    name: "Pista de petanca",
-    sport: "Petanca",
-    neighborhood: "Eixample",
-    address: "Barcelona",
-    latitude: 41.3874,
-    longitude: 2.1686,
-    description:
-      "Un lugar para reunirse, practicar petanca y disfrutar del deporte en el barrio.",
-    amenities: ["Espacio al aire libre"],
-  },
-]
+type Court = {
+  id: string
+  name: string
+  sport: string
+  neighborhood: string | null
+  address: string | null
+  latitude: number
+  longitude: number
+  description: string | null
+  amenities: string[]
+}
 
 type CourtListProps = {
   location: {
@@ -55,6 +30,42 @@ type CourtListProps = {
 }
 
 export function CourtList({ location }: CourtListProps) {
+  const [courts, setCourts] = useState<Court[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function fetchCourts() {
+      const { data, error } = await supabase.rpc("get_courts")
+
+      if (error) {
+        setError("No se han podido cargar las pistas.")
+        setLoading(false)
+        console.error("Error al cargar las pistas:", error)
+        return
+      }
+
+      setCourts(data as Court[])
+      setLoading(false)
+    }
+
+    fetchCourts()
+  }, [])
+  if (loading) {
+    return (
+      <section id="explorar" className="py-8 text-center text-sm text-[#626879]">
+        Cargando pistas...
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section id="explorar" className="py-8 text-center text-sm text-red-600">
+        {error}
+      </section>
+    )
+  }
   const sortedCourts = location
     ? [...courts].sort((a, b) => {
         const distanceA = calculateDistance(location, {
