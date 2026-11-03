@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { supabase } from "@/lib/supabase"
+import { createClient } from "@/lib/supabase/client"
 import { calculateDistance } from "@/lib/distance"
 import {
   Bookmark,
@@ -36,6 +36,8 @@ export function CourtList({ location }: CourtListProps) {
 
   useEffect(() => {
     async function fetchCourts() {
+      const supabase = createClient()
+
       const { data, error } = await supabase.rpc("get_courts")
 
       if (error) {
