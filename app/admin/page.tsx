@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { connection } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { logout } from "@/app/auth/actions"
 
 export default function AdminPage() {
   return (
@@ -43,6 +44,14 @@ async function AdminContent() {
       <p className="mt-2 text-[#626879]">
         Bienvenido a la administración de Esportify.
       </p>
+      <form action={logout} className="mt-6">
+        <button
+          type="submit"
+          className="rounded-lg bg-[#006b47] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#005638]"
+        >
+          Cerrar sesión
+        </button>
+      </form>
     </main>
   )
 }
