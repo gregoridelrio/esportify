@@ -1,7 +1,6 @@
 import { Suspense } from "react"
-import { Button } from "@/components/ui/button"
 import { CourtsList } from "@/components/admin/courts-list"
-import { Plus } from "lucide-react"
+import { CourtDialogTrigger } from "@/components/admin/court-dialog-trigger"
 
 export default function CourtsPage() {
   return (
@@ -11,16 +10,12 @@ export default function CourtsPage() {
           <h2 className="text-xl font-bold text-[#131b2e]">
             Pistas deportivas
           </h2>
-
           <p className="text-sm text-[#626879]">
             Gestiona las pistas deportivas de Esportify.
           </p>
         </div>
 
-        <Button className="bg-[#006b47] text-white hover:bg-[#005638]">
-          <Plus className="mr-2 h-4 w-4" />
-          Nueva pista
-        </Button>
+        <CourtDialogTrigger />
       </div>
 
       <Suspense
