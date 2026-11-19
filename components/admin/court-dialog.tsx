@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -23,13 +24,19 @@ import {
 import { Switch } from "@/components/ui/switch"
 import {
   createCourt,
+  updateCourt,
   getCourtFormOptions,
+  getCourtForEdit,
 } from "@/app/admin/courts/actions"
 import type { CourtFormData } from "@/types/court"
 
 type CourtDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  court?: {
+    id: string
+    name: string
+  } | null
 }
 
 type Option = {
@@ -51,6 +58,7 @@ const initialForm: CourtFormData = {
 export function CourtDialog({
   open,
   onOpenChange,
+  court,
 }: CourtDialogProps) {
   const router = useRouter()
 
@@ -64,20 +72,33 @@ export function CourtDialog({
   useEffect(() => {
     if (!open) return
 
-    async function loadOptions() {
+    async function loadData() {
       setIsLoadingOptions(true)
       setError("")
 
       try {
-        const result = await getCourtFormOptions()
+        const optionsResult = await getCourtFormOptions()
 
-        if (!result.success) {
-          setError(result.error)
+        if (!optionsResult.success) {
+          setError(optionsResult.error)
           return
         }
 
-        setSports(result.sports)
-        setNeighborhoods(result.neighborhoods)
+        setSports(optionsResult.sports)
+        setNeighborhoods(optionsResult.neighborhoods)
+
+        if (court) {
+          const courtResult = await getCourtForEdit(court.id)
+
+          if (!courtResult.success) {
+            setError(courtResult.error)
+            return
+          }
+
+          setForm(courtResult.court)
+        } else {
+          setForm(initialForm)
+        }
       } catch {
         setError("No se pudieron cargar los datos del formulario.")
       } finally {
@@ -85,8 +106,8 @@ export function CourtDialog({
       }
     }
 
-    void loadOptions()
-  }, [open])
+    void loadData()
+  }, [open, court])
 
   function updateField<K extends keyof CourtFormData>(
     field: K,
@@ -115,7 +136,9 @@ export function CourtDialog({
     setIsLoading(true)
 
     try {
-      const result = await createCourt(form)
+      const result = court
+        ? await updateCourt(court.id, form)
+        : await createCourt(form)
 
       if (!result.success) {
         setError(result.error ?? "No se pudo guardar la pista.")
@@ -136,10 +159,14 @@ export function CourtDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Nueva pista deportiva</DialogTitle>
+          <DialogTitle>
+            {court ? "Editar pista deportiva" : "Nueva pista deportiva"}
+          </DialogTitle>
 
           <DialogDescription>
-            Introduce los datos de la pista que quieres registrar.
+            {court
+              ? "Modifica los datos de esta pista deportiva."
+              : "Introduce los datos de la pista que quieres registrar."}
           </DialogDescription>
         </DialogHeader>
 
@@ -154,7 +181,7 @@ export function CourtDialog({
               placeholder="Ej. Pista de ping pong del Poblenou"
               value={form.name}
               onChange={(event) => updateField("name", event.target.value)}
-              disabled={isLoading}
+              disabled={isLoading || isLoadingOptions}
             />
           </div>
 
@@ -223,7 +250,7 @@ export function CourtDialog({
               onChange={(event) =>
                 updateField("description", event.target.value)
               }
-              disabled={isLoading}
+              disabled={isLoading || isLoadingOptions}
             />
           </div>
 
@@ -242,7 +269,7 @@ export function CourtDialog({
                 onChange={(event) =>
                   updateField("latitude", event.target.value)
                 }
-                disabled={isLoading}
+                disabled={isLoading || isLoadingOptions}
               />
             </div>
 
@@ -260,7 +287,7 @@ export function CourtDialog({
                 onChange={(event) =>
                   updateField("longitude", event.target.value)
                 }
-                disabled={isLoading}
+                disabled={isLoading || isLoadingOptions}
               />
             </div>
           </div>
@@ -276,7 +303,7 @@ export function CourtDialog({
               onCheckedChange={(checked) =>
                 updateField("hasLighting", checked)
               }
-              disabled={isLoading}
+              disabled={isLoading || isLoadingOptions}
             />
           </div>
 
@@ -291,7 +318,7 @@ export function CourtDialog({
               onCheckedChange={(checked) =>
                 updateField("isCovered", checked)
               }
-              disabled={isLoading}
+              disabled={isLoading || isLoadingOptions}
             />
           </div>
 
@@ -314,7 +341,11 @@ export function CourtDialog({
             disabled={isLoading || isLoadingOptions}
             className="bg-[#006b47] text-white hover:bg-[#005638]"
           >
-            {isLoading ? "Guardando..." : "Guardar pista"}
+            {isLoading
+              ? "Guardando..."
+              : court
+                ? "Guardar cambios"
+                : "Guardar pista"}
           </Button>
         </DialogFooter>
       </DialogContent>

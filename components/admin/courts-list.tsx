@@ -4,6 +4,7 @@ import {
   Card,
   CardContent,
 } from "@/components/ui/card"
+import { CourtEditButton } from "@/components/admin/court-edit-button"
 import { createClient } from "@/lib/supabase/server"
 import type { AdminCourt } from "@/types/court"
 
@@ -46,14 +47,21 @@ export async function CourtsList() {
     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {courts.map((court) => (
         <Card key={court.id}>
-          <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <MapPin className="h-5 w-5 text-[#006b47]" />
+          <CardContent className="flex items-center justify-between p-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <MapPin className="h-5 w-5 shrink-0 text-[#006b47]" />
 
-              <h3 className="font-semibold text-[#131b2e]">
+              <h3 className="truncate font-semibold text-[#131b2e]">
                 {court.name}
               </h3>
             </div>
+
+            <CourtEditButton
+              court={{
+                id: court.id,
+                name: court.name,
+              }}
+            />
           </CardContent>
         </Card>
       ))}

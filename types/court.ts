@@ -20,3 +20,7 @@ export type CourtFormData = {
   hasLighting: boolean
   isCovered: boolean
 }
+
+export type CourtToEdit = CourtFormData & {
+  id: string
+}
