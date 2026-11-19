@@ -298,3 +298,57 @@ export async function getCourtForEdit(id: string) {
     },
   }
 }
+
+export async function deleteCourt(id: string) {
+  if (!id) {
+    return {
+      success: false,
+      error: "No se ha indicado una pista válida.",
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return {
+      success: false,
+      error: "Debes iniciar sesión.",
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single()
+
+  if (profile?.role !== "admin") {
+    return {
+      success: false,
+      error: "No tienes permisos para realizar esta acción.",
+    }
+  }
+
+  const { error } = await supabase
+    .from("courts")
+    .delete()
+    .eq("id", id)
+
+  if (error) {
+    console.error("Error al eliminar la pista:", error)
+
+    return {
+      success: false,
+      error: "No se pudo eliminar la pista deportiva.",
+    }
+  }
+
+  return {
+    success: true,
+    error: null,
+  }
+}

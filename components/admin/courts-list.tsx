@@ -5,6 +5,7 @@ import {
   CardContent,
 } from "@/components/ui/card"
 import { CourtEditButton } from "@/components/admin/court-edit-button"
+import { CourtDeleteButton } from "@/components/admin/court-delete-button"
 import { createClient } from "@/lib/supabase/server"
 import type { AdminCourt } from "@/types/court"
 
@@ -56,12 +57,21 @@ export async function CourtsList() {
               </h3>
             </div>
 
-            <CourtEditButton
-              court={{
-                id: court.id,
-                name: court.name,
-              }}
-            />
+            <div className="flex shrink-0 items-center gap-1">
+              <CourtEditButton
+                court={{
+                  id: court.id,
+                  name: court.name,
+                }}
+              />
+
+              <CourtDeleteButton
+                court={{
+                  id: court.id,
+                  name: court.name,
+                }}
+              />
+            </div>
           </CardContent>
         </Card>
       ))}
