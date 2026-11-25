@@ -4,6 +4,7 @@ import {
   MapPin,
   Trophy,
   Map,
+  ListChecks,
 } from "lucide-react"
 
 const navigationItems = [
@@ -21,6 +22,11 @@ const navigationItems = [
     label: "Deportes",
     href: "/admin/sports",
     icon: Trophy,
+  },
+  {
+    label: "Comodidades",
+    href: "/admin/amenities",
+    icon: ListChecks,
   },
   {
     label: "Barrios",
