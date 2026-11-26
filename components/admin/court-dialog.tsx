@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from "react"
@@ -29,6 +28,7 @@ import {
   getCourtForEdit,
 } from "@/app/admin/courts/actions"
 import type { CourtFormData } from "@/types/court"
+import { Checkbox } from "@/components/ui/checkbox"
 
 type CourtDialogProps = {
   open: boolean
@@ -53,6 +53,7 @@ const initialForm: CourtFormData = {
   longitude: "",
   hasLighting: false,
   isCovered: false,
+  amenityIds: [],
 }
 
 export function CourtDialog({
@@ -65,6 +66,7 @@ export function CourtDialog({
   const [form, setForm] = useState<CourtFormData>(initialForm)
   const [sports, setSports] = useState<Option[]>([])
   const [neighborhoods, setNeighborhoods] = useState<Option[]>([])
+  const [amenities, setAmenities] = useState<Option[]>([])
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingOptions, setIsLoadingOptions] = useState(false)
@@ -86,6 +88,7 @@ export function CourtDialog({
 
         setSports(optionsResult.sports)
         setNeighborhoods(optionsResult.neighborhoods)
+        setAmenities(optionsResult.amenities)
 
         if (court) {
           const courtResult = await getCourtForEdit(court.id)
@@ -116,6 +119,15 @@ export function CourtDialog({
     setForm((current) => ({
       ...current,
       [field]: value,
+    }))
+  }
+
+  function toggleAmenity(amenityId: string, checked: boolean) {
+    setForm((current) => ({
+      ...current,
+      amenityIds: checked
+        ? [...current.amenityIds, amenityId]
+        : current.amenityIds.filter((id) => id !== amenityId),
     }))
   }
 
@@ -320,6 +332,39 @@ export function CourtDialog({
               }
               disabled={isLoading || isLoadingOptions}
             />
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <p className="text-sm font-medium">Comodidades</p>
+              <p className="text-sm text-muted-foreground">
+                Selecciona las comodidades disponibles en esta pista.
+              </p>
+            </div>
+
+            {amenities.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No hay comodidades disponibles.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                {amenities.map((amenity) => (
+                  <label
+                    key={amenity.id}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <Checkbox
+                      checked={form.amenityIds.includes(amenity.id)}
+                      onCheckedChange={(checked) =>
+                        toggleAmenity(amenity.id, checked === true)
+                      }
+                      disabled={isLoading || isLoadingOptions}
+                    />
+                    {amenity.name}
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
           {error && (

@@ -16,6 +16,7 @@ export async function getCourtFormOptions() {
       error: "Debes iniciar sesión.",
       sports: [],
       neighborhoods: [],
+      amenities: [],
     }
   }
 
@@ -31,20 +32,28 @@ export async function getCourtFormOptions() {
       error: "No tienes permisos para realizar esta acción.",
       sports: [],
       neighborhoods: [],
+      amenities: [],
     }
   }
 
-  const [sportsResult, neighborhoodsResult] = await Promise.all([
-    supabase.from("sports").select("id, name").order("name"),
-    supabase.from("neighborhoods").select("id, name").order("name"),
-  ])
+  const [sportsResult, neighborhoodsResult, amenitiesResult] =
+    await Promise.all([
+      supabase.from("sports").select("id, name").order("name"),
+      supabase.from("neighborhoods").select("id, name").order("name"),
+      supabase.from("amenities").select("id, name").order("name"),
+    ])
 
-  if (sportsResult.error || neighborhoodsResult.error) {
+  if (
+    sportsResult.error ||
+    neighborhoodsResult.error ||
+    amenitiesResult.error
+  ) {
     return {
       success: false as const,
-      error: "No se pudieron cargar los deportes y barrios.",
+      error: "No se pudieron cargar los datos del formulario.",
       sports: [],
       neighborhoods: [],
+      amenities: [],
     }
   }
 
@@ -53,6 +62,7 @@ export async function getCourtFormOptions() {
     error: null,
     sports: sportsResult.data,
     neighborhoods: neighborhoodsResult.data,
+    amenities: amenitiesResult.data,
   }
 }
 
@@ -111,15 +121,48 @@ export async function createCourt(formData: CourtFormData) {
     }
   }
 
-  const { error } = await supabase.from("courts").insert({
-    name,
-    description: description || null,
-    sport_id: formData.sportId,
-    neighborhood_id: formData.neighborhoodId,
-    location: `SRID=4326;POINT(${longitude} ${latitude})`,
-    has_lighting: formData.hasLighting,
-    is_covered: formData.isCovered,
-  })
+  const { data: court, error } = await supabase
+    .from("courts")
+    .insert({
+      name,
+      description: description || null,
+      sport_id: formData.sportId,
+      neighborhood_id: formData.neighborhoodId,
+      location: `SRID=4326;POINT(${longitude} ${latitude})`,
+      has_lighting: formData.hasLighting,
+      is_covered: formData.isCovered,
+    })
+    .select("id")
+    .single()
+
+  if (error || !court) {
+    console.error("Error al crear la pista:", error)
+
+    return {
+      success: false,
+      error: "No se pudo guardar la pista deportiva.",
+    }
+  }
+
+  if (formData.amenityIds.length > 0) {
+    const { error: amenitiesError } = await supabase
+      .from("court_amenities")
+      .insert(
+        formData.amenityIds.map((amenityId) => ({
+          court_id: court.id,
+          amenity_id: amenityId,
+        }))
+      )
+
+    if (amenitiesError) {
+      console.error("Error al guardar las comodidades:", amenitiesError)
+
+      return {
+        success: false,
+        error: "La pista se creó, pero no se pudieron guardar sus comodidades.",
+      }
+    }
+  }
 
   if (error) {
     console.error("Error al crear la pista:", error)
@@ -216,6 +259,40 @@ export async function updateCourt(
     }
   }
 
+  const { error: deleteAmenitiesError } = await supabase
+    .from("court_amenities")
+    .delete()
+    .eq("court_id", id)
+
+  if (deleteAmenitiesError) {
+    console.error("Error al actualizar las comodidades:", deleteAmenitiesError)
+
+    return {
+      success: false,
+      error: "No se pudieron actualizar las comodidades.",
+    }
+  }
+
+  if (formData.amenityIds.length > 0) {
+    const { error: insertAmenitiesError } = await supabase
+      .from("court_amenities")
+      .insert(
+        formData.amenityIds.map((amenityId) => ({
+          court_id: id,
+          amenity_id: amenityId,
+        }))
+      )
+
+    if (insertAmenitiesError) {
+      console.error("Error al guardar las comodidades:", insertAmenitiesError)
+
+      return {
+        success: false,
+        error: "No se pudieron guardar las nuevas comodidades.",
+      }
+    }
+  }
+
   return {
     success: true,
     error: null,
@@ -251,7 +328,7 @@ export async function getCourtForEdit(id: string) {
     }
   }
 
-  const [courtResult, courtsResult] = await Promise.all([
+  const [courtResult, courtsResult, amenitiesResult] = await Promise.all([
     supabase
       .from("courts")
       .select(
@@ -259,10 +336,21 @@ export async function getCourtForEdit(id: string) {
       )
       .eq("id", id)
       .single(),
+
     supabase.rpc("get_courts"),
+
+    supabase
+      .from("court_amenities")
+      .select("amenity_id")
+      .eq("court_id", id),
   ])
 
-  if (courtResult.error || courtsResult.error || !courtResult.data) {
+  if (
+  courtResult.error ||
+  courtsResult.error ||
+  amenitiesResult.error ||
+  !courtResult.data
+) {
     return {
       success: false as const,
       error: "No se pudieron recuperar los datos de la pista.",
@@ -295,6 +383,7 @@ export async function getCourtForEdit(id: string) {
       longitude: String(courtWithCoordinates.longitude),
       hasLighting: courtResult.data.has_lighting,
       isCovered: courtResult.data.is_covered,
+      amenityIds: amenitiesResult.data.map((amenity) => amenity.amenity_id),
     },
   }
 }

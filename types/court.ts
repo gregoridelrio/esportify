@@ -19,6 +19,7 @@ export type CourtFormData = {
   longitude: string
   hasLighting: boolean
   isCovered: boolean
+  amenityIds: string[]
 }
 
 export type CourtToEdit = CourtFormData & {
