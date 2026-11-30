@@ -20,6 +20,7 @@ type Court = {
   longitude: number
   description: string | null
   amenities: string[]
+  imageUrl: string | null
 }
 
 type CourtListProps = {
@@ -38,7 +39,14 @@ export function CourtList({ location }: CourtListProps) {
     async function fetchCourts() {
       const supabase = createClient()
 
-      const { data, error } = await supabase.rpc("get_courts")
+      const [{ data, error }, { data: images, error: imagesError }] =
+        await Promise.all([
+          supabase.rpc("get_courts"),
+          supabase
+            .from("court_images")
+            .select("court_id, storage_path, display_order")
+            .order("display_order", { ascending: true }),
+        ])
 
       if (error) {
         setError("No se han podido cargar las pistas.")
@@ -47,7 +55,28 @@ export function CourtList({ location }: CourtListProps) {
         return
       }
 
-      setCourts(data as Court[])
+      if (imagesError) {
+        console.error("Error al cargar las imágenes:", imagesError)
+      }
+
+      const firstImageByCourt = new Map<string, string>()
+
+      for (const image of images ?? []) {
+        if (!firstImageByCourt.has(image.court_id)) {
+          const { data: publicUrl } = supabase.storage
+            .from("court-images")
+            .getPublicUrl(image.storage_path)
+
+          firstImageByCourt.set(image.court_id, publicUrl.publicUrl)
+        }
+      }
+
+      setCourts(
+        (data as Court[]).map((court) => ({
+          ...court,
+          imageUrl: firstImageByCourt.get(court.id) ?? null,
+        })),
+      )
       setLoading(false)
     }
 
@@ -96,10 +125,17 @@ export function CourtList({ location }: CourtListProps) {
             key={court.id}
             className="group flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
           >
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#eaedff]">
+          <div className="relative aspect-[16/10] overflow-hidden bg-[#eaedff]">
+            {court.imageUrl ? (
+              <img
+                src={court.imageUrl}
+                alt={`Fotografía de ${court.name}`}
+                className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
               <div
                 aria-hidden="true"
-                className="absolute inset-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 flex items-center justify-center"
               >
                 <MapPin
                   size={40}
@@ -107,6 +143,7 @@ export function CourtList({ location }: CourtListProps) {
                   className="text-[#006b47]/50"
                 />
               </div>
+            )}
 
               <span className="absolute left-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#131b2e] shadow-sm backdrop-blur">
                 {court.neighborhood}
