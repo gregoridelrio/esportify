@@ -28,6 +28,7 @@ import {
   getCourtForEdit,
   getCourtImages,
   saveCourtImages,
+  deleteCourtImage,
 } from "@/app/admin/courts/actions"
 import type { CourtFormData, CourtImage } from "@/types/court"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -209,6 +210,29 @@ async function uploadCourtImages(courtId: string) {
       await supabase.storage.from("court-images").remove([filePath])
       throw new Error(result.error ?? "No se pudieron guardar los datos de la imagen.")
     }
+  }
+}
+
+async function handleDeleteImage(imageId: string) {
+  setError("")
+  setIsLoading(true)
+
+  try {
+    const result = await deleteCourtImage(imageId)
+
+    if (!result.success) {
+      setError(result.error ?? "No se pudo eliminar la imagen.")
+      return
+    }
+
+    setImages((current) =>
+      current.filter((image) => image.id !== imageId)
+    )
+  } catch (error) {
+    console.error("Error al eliminar la imagen:", error)
+    setError("Ha ocurrido un error al eliminar la imagen.")
+  } finally {
+    setIsLoading(false)
   }
 }
 
@@ -524,7 +548,7 @@ async function handleSubmit() {
                       .getPublicUrl(image.storage_path).data.publicUrl
 
                     return (
-                      <div key={image.id} className="space-y-1">
+                      <div key={image.id} className="space-y-2">
                         <Image
                           src={imageUrl}
                           alt={image.alt_text ?? "Fotografía de la pista"}
@@ -536,6 +560,16 @@ async function handleSubmit() {
                         <p className="text-xs text-muted-foreground">
                           {image.alt_text || "Sin descripción"}
                         </p>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => handleDeleteImage(image.id)}
+                          disabled={isLoading}
+                        >
+                          Eliminar
+                        </Button>
                       </div>
                     )
                   })}

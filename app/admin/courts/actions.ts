@@ -569,3 +569,84 @@ export async function saveCourtImages(
     error: null,
   }
 }
+
+
+export async function deleteCourtImage(imageId: string) {
+  if (!imageId) {
+    return {
+      success: false,
+      error: "No se ha indicado una imagen válida.",
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return {
+      success: false,
+      error: "Debes iniciar sesión.",
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single()
+
+  if (profile?.role !== "admin") {
+    return {
+      success: false,
+      error: "No tienes permisos para realizar esta acción.",
+    }
+  }
+
+  const { data: image, error: imageError } = await supabase
+    .from("court_images")
+    .select("storage_path")
+    .eq("id", imageId)
+    .single()
+
+  if (imageError || !image) {
+    return {
+      success: false,
+      error: "No se ha encontrado la imagen.",
+    }
+  }
+
+  const { error: storageError } = await supabase.storage
+    .from("court-images")
+    .remove([image.storage_path])
+
+  if (storageError) {
+    console.error("Error al eliminar la imagen de Storage:", storageError)
+
+    return {
+      success: false,
+      error: "No se pudo eliminar el archivo de imagen.",
+    }
+  }
+
+  const { error: deleteError } = await supabase
+    .from("court_images")
+    .delete()
+    .eq("id", imageId)
+
+  if (deleteError) {
+    console.error("Error al eliminar el registro de imagen:", deleteError)
+
+    return {
+      success: false,
+      error: "No se pudo eliminar el registro de la imagen.",
+    }
+  }
+
+  return {
+    success: true,
+    error: null,
+  }
+}
