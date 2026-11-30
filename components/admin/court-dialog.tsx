@@ -26,9 +26,13 @@ import {
   updateCourt,
   getCourtFormOptions,
   getCourtForEdit,
+  getCourtImages,
+  saveCourtImages,
 } from "@/app/admin/courts/actions"
-import type { CourtFormData } from "@/types/court"
+import type { CourtFormData, CourtImage } from "@/types/court"
 import { Checkbox } from "@/components/ui/checkbox"
+import Image from "next/image"
+import { createClient } from "@/lib/supabase/client"
 
 type CourtDialogProps = {
   open: boolean
@@ -62,6 +66,7 @@ export function CourtDialog({
   court,
 }: CourtDialogProps) {
   const router = useRouter()
+  const supabase = createClient()
 
   const [form, setForm] = useState<CourtFormData>(initialForm)
   const [sports, setSports] = useState<Option[]>([])
@@ -70,6 +75,8 @@ export function CourtDialog({
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingOptions, setIsLoadingOptions] = useState(false)
+  const [images, setImages] = useState<CourtImage[]>([])
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
 
   useEffect(() => {
     if (!open) return
@@ -99,8 +106,18 @@ export function CourtDialog({
           }
 
           setForm(courtResult.court)
+
+          const imagesResult = await getCourtImages(court.id)
+
+          if (!imagesResult.success) {
+            setError(imagesResult.error)
+            return
+          }
+
+          setImages(imagesResult.images)
         } else {
           setForm(initialForm)
+          setImages([])
         }
       } catch {
         setError("No se pudieron cargar los datos del formulario.")
@@ -131,41 +148,115 @@ export function CourtDialog({
     }))
   }
 
-  async function handleSubmit() {
-    setError("")
+  function handleImageSelection(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(event.target.files ?? [])
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+    ]
 
-    if (
-      !form.name.trim() ||
-      !form.sportId ||
-      !form.neighborhoodId ||
-      !form.latitude.trim() ||
-      !form.longitude.trim()
-    ) {
-      setError("Completa todos los campos obligatorios.")
-      return
-    }
-
-    setIsLoading(true)
-
-    try {
-      const result = court
-        ? await updateCourt(court.id, form)
-        : await createCourt(form)
-
-      if (!result.success) {
-        setError(result.error ?? "No se pudo guardar la pista.")
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        setError(`El formato de ${file.name} no está permitido.`)
+        event.target.value = ""
         return
       }
 
-      setForm(initialForm)
-      onOpenChange(false)
-      router.refresh()
-    } catch {
-      setError("Ha ocurrido un error inesperado.")
-    } finally {
-      setIsLoading(false)
+      if (file.size > 5 * 1024 * 1024) {
+        setError(`${file.name} supera el límite de 5 MB.`)
+        event.target.value = ""
+        return
+      }
+    }
+
+    setError("")
+    setSelectedFiles((current) => [...current, ...files])
+    event.target.value = ""
+  }
+
+async function uploadCourtImages(courtId: string) {
+  for (let index = 0; index < selectedFiles.length; index++) {
+    const file = selectedFiles[index]
+    const fileExtension = file.name.split(".").pop()?.toLowerCase() || "jpg"
+    const filePath = `${courtId}/${crypto.randomUUID()}.${fileExtension}`
+
+    const { error: uploadError } = await supabase.storage
+      .from("court-images")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      })
+
+    if (uploadError) {
+      console.error("Error al subir la imagen:", uploadError)
+      throw new Error(`No se pudo subir ${file.name}.`)
+    }
+
+    const result = await saveCourtImages(courtId, [
+      {
+        storage_path: filePath,
+        alt_text: file.name.replace(/\.[^/.]+$/, ""),
+        display_order: images.length + index,
+      },
+    ])
+
+    if (!result.success) {
+      await supabase.storage.from("court-images").remove([filePath])
+      throw new Error(result.error ?? "No se pudieron guardar los datos de la imagen.")
     }
   }
+}
+
+async function handleSubmit() {
+  setError("")
+
+  if (
+    !form.name.trim() ||
+    !form.sportId ||
+    !form.neighborhoodId ||
+    !form.latitude.trim() ||
+    !form.longitude.trim()
+  ) {
+    setError("Completa todos los campos obligatorios.")
+    return
+  }
+
+  setIsLoading(true)
+
+  try {
+    const result = court
+      ? await updateCourt(court.id, form)
+      : await createCourt(form)
+
+    if (!result.success) {
+      setError(result.error ?? "No se pudo guardar la pista.")
+      return
+    }
+
+    if (court && selectedFiles.length > 0) {
+      await uploadCourtImages(court.id)
+    }
+
+    setForm(initialForm)
+    setSelectedFiles([])
+    onOpenChange(false)
+    router.refresh()
+  } catch (error) {
+    console.error("Error al guardar la pista:", error)
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Ha ocurrido un error inesperado."
+    )
+  } finally {
+    setIsLoading(false)
+  }
+}
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -366,7 +457,92 @@ export function CourtDialog({
               </div>
             )}
           </div>
+          {court && (
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium">Fotografías</p>
+                <p className="text-sm text-muted-foreground">
+                  Imágenes guardadas de esta pista.
+                </p>
+              </div>
 
+              <input
+                id="court-images"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                multiple
+                onChange={handleImageSelection}
+                disabled={isLoading || isLoadingOptions}
+              />
+
+              {selectedFiles.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">
+                    Fotografías seleccionadas ({selectedFiles.length})
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {selectedFiles.map((file, index) => (
+                      <div key={`${file.name}-${index}`} className="space-y-1">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`Vista previa de ${file.name}`}
+                          className="h-32 w-full rounded-md object-cover"
+                        />
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-xs text-muted-foreground">
+                            {file.name}
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedFiles((current) =>
+                                current.filter((_, i) => i !== index)
+                              )
+                            }
+                            className="text-xs text-red-600 hover:text-red-700"
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {images.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Esta pista todavía no tiene fotografías.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  {images.map((image) => {
+                    const imageUrl = supabase.storage
+                      .from("court-images")
+                      .getPublicUrl(image.storage_path).data.publicUrl
+
+                    return (
+                      <div key={image.id} className="space-y-1">
+                        <Image
+                          src={imageUrl}
+                          alt={image.alt_text ?? "Fotografía de la pista"}
+                          width={400}
+                          height={300}
+                          unoptimized
+                          className="h-32 w-full rounded-md object-cover"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          {image.alt_text || "Sin descripción"}
+                        </p>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           {error && (
             <p className="text-sm text-red-600">{error}</p>
           )}

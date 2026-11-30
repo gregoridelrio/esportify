@@ -25,3 +25,10 @@ export type CourtFormData = {
 export type CourtToEdit = CourtFormData & {
   id: string
 }
+
+export type CourtImage = {
+  id: string
+  storage_path: string
+  alt_text: string | null
+  display_order: number
+}

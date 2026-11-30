@@ -176,6 +176,7 @@ export async function createCourt(formData: CourtFormData) {
   return {
     success: true,
     error: null,
+    courtId: court.id,
   }
 }
 
@@ -433,6 +434,133 @@ export async function deleteCourt(id: string) {
     return {
       success: false,
       error: "No se pudo eliminar la pista deportiva.",
+    }
+  }
+
+  return {
+    success: true,
+    error: null,
+  }
+}
+
+export async function getCourtImages(courtId: string) {
+  if (!courtId) {
+    return {
+      success: false as const,
+      error: "No se ha indicado una pista válida.",
+      images: [],
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return {
+      success: false as const,
+      error: "Debes iniciar sesión.",
+      images: [],
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single()
+
+  if (profile?.role !== "admin") {
+    return {
+      success: false as const,
+      error: "No tienes permisos para realizar esta acción.",
+      images: [],
+    }
+  }
+
+  const { data, error } = await supabase
+    .from("court_images")
+    .select("id, storage_path, alt_text, display_order")
+    .eq("court_id", courtId)
+    .order("display_order", { ascending: true })
+
+  if (error) {
+    console.error("Error al recuperar las imágenes:", error)
+
+    return {
+      success: false as const,
+      error: "No se pudieron cargar las imágenes de la pista.",
+      images: [],
+    }
+  }
+
+  return {
+    success: true as const,
+    error: null,
+    images: data,
+  }
+}
+
+export async function saveCourtImages(
+  courtId: string,
+  images: {
+    storage_path: string
+    alt_text: string | null
+    display_order: number
+  }[]
+) {
+  if (!courtId || images.length === 0) {
+    return {
+      success: false,
+      error: "No se han indicado imágenes válidas.",
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return {
+      success: false,
+      error: "Debes iniciar sesión.",
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single()
+
+  if (profile?.role !== "admin") {
+    return {
+      success: false,
+      error: "No tienes permisos para realizar esta acción.",
+    }
+  }
+
+  const { error } = await supabase
+    .from("court_images")
+    .insert(
+      images.map((image) => ({
+        court_id: courtId,
+        storage_path: image.storage_path,
+        alt_text: image.alt_text,
+        display_order: image.display_order,
+      }))
+    )
+
+  if (error) {
+    console.error("Error al guardar las imágenes:", error)
+
+    return {
+      success: false,
+      error: "No se pudieron guardar las imágenes.",
     }
   }
 
