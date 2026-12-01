@@ -120,7 +120,10 @@ export function CourtList({ location }: CourtListProps) {
       className="space-y-6"
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {sortedCourts.map((court) => (
+        {sortedCourts.map((court) => {
+  console.log("ID de la pista:", court.id)
+
+  return (
           <article
             key={court.id}
             className="group flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
@@ -216,7 +219,8 @@ export function CourtList({ location }: CourtListProps) {
               </div>
             </div>
           </article>
-        ))}
+        )
+})}
       </div>
     </section>
   )
