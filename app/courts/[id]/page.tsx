@@ -100,6 +100,24 @@ async function CourtContent({
           <p className="mt-6 leading-7 text-[#626879]">
             {court.description || "No hay descripción disponible."}
           </p>
+          {court.amenities.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-xl font-bold">
+                Instalaciones y servicios
+              </h2>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {court.amenities.map((amenity) => (
+                  <span
+                    key={amenity}
+                    className="rounded-full bg-[#e8f3ed] px-4 py-2 text-sm font-medium text-[#006b47]"
+                  >
+                    {amenity}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </>
