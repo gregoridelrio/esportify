@@ -118,6 +118,35 @@ async function CourtContent({
               </div>
             </section>
           )}
+
+          <section className="mt-10">
+            <h2 className="text-xl font-bold">
+              ¿Dónde está?
+            </h2>
+
+            <p className="mt-2 text-[#626879]">
+              {court.neighborhood}
+            </p>
+
+            <div className="mt-4 overflow-hidden rounded-2xl">
+              <iframe
+                title={`Ubicación de ${court.name}`}
+                src={`https://www.google.com/maps?q=${court.latitude},${court.longitude}&output=embed`}
+                className="h-80 w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${court.latitude},${court.longitude}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex rounded-full bg-[#006b47] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#005539]"
+            >
+              Cómo llegar
+            </a>
+          </section>
         </div>
       </main>
     </>
