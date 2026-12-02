@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { calculateDistance } from "@/lib/distance"
+import Link from "next/link"
 import {
-  Bookmark,
   Droplets,
   MapPin,
   Navigation,
@@ -121,12 +121,11 @@ export function CourtList({ location }: CourtListProps) {
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {sortedCourts.map((court) => {
-  console.log("ID de la pista:", court.id)
 
   return (
           <article
             key={court.id}
-            className="group flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
+            className="group relative flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
           >
           <div className="relative aspect-[16/10] overflow-hidden bg-[#eaedff]">
             {court.imageUrl ? (
@@ -151,14 +150,6 @@ export function CourtList({ location }: CourtListProps) {
               <span className="absolute left-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#131b2e] shadow-sm backdrop-blur">
                 {court.neighborhood}
               </span>
-
-              <button
-                type="button"
-                aria-label={`Guardar ${court.name} en favoritos`}
-                className="absolute right-3 top-3 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#131b2e] shadow-sm transition-colors hover:text-red-600"
-              >
-                <Bookmark size={18} />
-              </button>
 
               <span className="absolute bottom-3 left-3 rounded bg-[#c3f400] px-2 py-1 text-[11px] font-bold text-[#161e00]">
                 Espacio público
@@ -210,7 +201,7 @@ export function CourtList({ location }: CourtListProps) {
 
                   <button
                     type="button"
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#eaedff] px-3.5 py-2 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#006b47] hover:text-white"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#eaedff] px-3.5 py-2 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#006b47] hover:text-white relative z-20"
                   >
                     <Navigation size={15} />
                     Cómo llegar
@@ -218,6 +209,11 @@ export function CourtList({ location }: CourtListProps) {
                 </div>
               </div>
             </div>
+            <Link
+              href={`/courts/${court.id}`}
+              aria-label={`Ver detalles de ${court.name}`}
+              className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b47]"
+            />
           </article>
         )
 })}
