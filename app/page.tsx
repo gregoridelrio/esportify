@@ -1,4 +1,6 @@
+
 import { Navbar } from "@/components/navbar"
+import { Footer } from "@/components/footer"
 import { Hero } from "@/components/home/hero"
 import { NearbyCourts } from "@/components/home/nearby-courts"
 
@@ -11,6 +13,8 @@ export default function Home() {
         <Hero />
         <NearbyCourts />
       </main>
+
+      <Footer />
     </div>
   )
 }
