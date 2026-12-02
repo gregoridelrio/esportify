@@ -3,6 +3,7 @@ import { connection } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { Navbar } from "@/components/navbar"
+import { CourtMap } from "@/components/court-map"
 import {
   Card,
   CardContent,
@@ -182,12 +183,10 @@ async function CourtContent({
 
                 <Card className="gap-0 overflow-hidden border-0 bg-white py-0 shadow-sm">
                   <div className="h-80 w-full">
-                    <iframe
-                      title={`Ubicación de ${court.name}`}
-                      src={`https://www.google.com/maps?q=${court.latitude},${court.longitude}&output=embed`}
-                      className="h-full w-full border-0"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
+                    <CourtMap
+                      courtName={court.name}
+                      latitude={court.latitude}
+                      longitude={court.longitude}
                     />
                   </div>
 
