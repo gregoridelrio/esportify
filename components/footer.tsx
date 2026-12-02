@@ -125,7 +125,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-slate-200">
               <li>
                 <Link
-                  href="/sobre-nosotros"
+                  href="/about"
                   className="transition-colors hover:text-[#c3f400]"
                 >
                   Sobre Esportify

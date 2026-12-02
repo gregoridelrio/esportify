@@ -40,25 +40,25 @@ export function Navbar() {
         {/* Desktop Links */}
         <nav className="hidden md:flex items-center gap-6">
           <Link
-            href="#explorar"
+            href="/#explorar"
             className="text-[#006b47] border-b-2 border-[#006b47] font-semibold text-sm pb-1"
           >
             Explorar
           </Link>
           <Link
-            href="#mapa"
+            href="/#mapa"
             className="text-gray-600 font-semibold text-sm hover:text-[#006b47] transition-colors"
           >
             Mapa
           </Link>
           <Link
-            href="#comunidad"
+            href="/#comunidad"
             className="text-gray-600 font-semibold text-sm hover:text-[#006b47] transition-colors"
           >
             Comunidad
           </Link>
           <Link
-            href="#anadir"
+            href="/#anadir"
             className="text-gray-600 font-semibold text-sm hover:text-[#006b47] transition-colors"
           >
             Añadir Spot

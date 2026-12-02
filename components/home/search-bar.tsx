@@ -12,7 +12,7 @@ export function SearchBar({
   requestLocation,
 }: SearchBarProps) {
   return (
-    <section aria-label="Buscar canchas" className="w-full">
+    <section id="buscar" aria-label="Buscar canchas" className="w-full">
       <div className="flex flex-col gap-3 rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-4">
         <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3">
           <Search className="shrink-0 text-[#006b47]" size={22} />
