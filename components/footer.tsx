@@ -141,7 +141,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/privacidad"
+                  href="/privacy-policy"
                   className="transition-colors hover:text-[#c3f400]"
                 >
                   Privacidad
