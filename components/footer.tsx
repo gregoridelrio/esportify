@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useCookieConsent } from "@/components/cookie-consent"
 import {
   Volleyball,
   Code2,
@@ -9,6 +10,8 @@ import {
 } from "lucide-react"
 
 export function Footer() {
+  const { openCookieSettings } = useCookieConsent()
+
   async function handleShare() {
     const shareData = {
       title: "Esportify",
@@ -158,6 +161,15 @@ export function Footer() {
                   Política de cookies
                 </Link>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openCookieSettings}
+                  className="transition-colors hover:text-[#c3f400]"
+                >
+                  Preferencias de cookies
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -181,7 +193,7 @@ export function Footer() {
 
             <Link
               aria-label="Contactar con Esportify"
-              href="/contacto"
+              href="/contact"
               className="transition-colors hover:text-[#c3f400]"
             >
               <MessageSquare className="h-5 w-5" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { CookieConsentProvider } from "@/components/cookie-consent";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="es" className={`scroll-smooth ${inter.variable} ${plusJakarta.variable}`}>
       <body className="font-sans bg-[#faf8ff] text-[#131b2e] antialiased">
-        {children}
+        <CookieConsentProvider>
+          {children}
+        </CookieConsentProvider>
       </body>
     </html>
   );
