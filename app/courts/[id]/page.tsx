@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import { CourtMap } from "@/components/court-map"
+import { Footer } from "@/components/footer"
 import {
   Card,
   CardContent,
@@ -104,10 +105,10 @@ async function CourtContent({
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="min-h-screen bg-[#faf8ff] px-4 py-8 text-[#131b2e] sm:px-6 lg:px-8">
+       <main className="flex-1 bg-[#faf8ff] px-4 py-8 text-[#131b2e] sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
 
           {/* Cabecera */}
@@ -319,7 +320,9 @@ async function CourtContent({
             </aside>
           </div>
         </div>
-      </main>
-    </>
+       </main>
+
+      <Footer />
+    </div>
   )
 }
