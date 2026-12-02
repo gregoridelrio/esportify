@@ -133,7 +133,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/contacto"
+                  href="/contact"
                   className="transition-colors hover:text-[#c3f400]"
                 >
                   Contacto
