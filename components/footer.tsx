@@ -149,7 +149,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/aviso-legal"
+                  href="/legal-notice"
                   className="transition-colors hover:text-[#c3f400]"
                 >
                   Aviso legal
