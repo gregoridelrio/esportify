@@ -15,6 +15,9 @@ export function NearbyCourts() {
   const [selectedSports, setSelectedSports] = useState<string[]>([])
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState<string[]>([])
 
+  const [availableSports, setAvailableSports] = useState<string[]>([])
+  const [availableNeighborhoods, setAvailableNeighborhoods] = useState<string[]>([])
+
   function handleSearch() {
     setSearchTerm(searchInput.trim())
   }
@@ -51,6 +54,8 @@ export function NearbyCourts() {
       />
 
       <Filters
+        availableSports={availableSports}
+        availableNeighborhoods={availableNeighborhoods}
         selectedSports={selectedSports}
         selectedNeighborhoods={selectedNeighborhoods}
         onToggleSport={toggleSport}
@@ -63,6 +68,10 @@ export function NearbyCourts() {
         searchTerm={searchTerm}
         selectedSports={selectedSports}
         selectedNeighborhoods={selectedNeighborhoods}
+        onAvailableFiltersChange={(sports, neighborhoods) => {
+          setAvailableSports(sports)
+          setAvailableNeighborhoods(neighborhoods)
+        }}
       />
     </>
   )

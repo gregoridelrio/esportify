@@ -31,6 +31,10 @@ type CourtListProps = {
   searchTerm: string
   selectedSports: string[]
   selectedNeighborhoods: string[]
+  onAvailableFiltersChange: (
+    sports: string[],
+    neighborhoods: string[],
+  ) => void
 }
 
 export function CourtList({
@@ -38,6 +42,7 @@ export function CourtList({
   searchTerm,
   selectedSports,
   selectedNeighborhoods,
+  onAvailableFiltersChange,
 }: CourtListProps) {
   const [courts, setCourts] = useState<Court[]>([])
   const [loading, setLoading] = useState(true)
@@ -79,13 +84,28 @@ export function CourtList({
         }
       }
 
-      setCourts(
-        (data as Court[]).map((court) => ({
-          ...court,
-          imageUrl: firstImageByCourt.get(court.id) ?? null,
-        })),
-      )
-      setLoading(false)
+    const mappedCourts = (data as Court[]).map((court) => ({
+      ...court,
+      imageUrl: firstImageByCourt.get(court.id) ?? null,
+    }))
+
+    setCourts(mappedCourts)
+
+    const availableSports = [
+      ...new Set(mappedCourts.map((court) => court.sport)),
+    ].sort((a, b) => a.localeCompare(b, "es"))
+
+    const availableNeighborhoods = [
+      ...new Set(
+        mappedCourts
+          .map((court) => court.neighborhood)
+          .filter((neighborhood): neighborhood is string => Boolean(neighborhood)),
+      ),
+    ].sort((a, b) => a.localeCompare(b, "es"))
+
+    onAvailableFiltersChange(availableSports, availableNeighborhoods)
+
+    setLoading(false)
     }
 
     fetchCourts()

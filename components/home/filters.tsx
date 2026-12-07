@@ -2,22 +2,39 @@
 
 import { Dumbbell, CircleDot, RotateCcw, Volleyball } from "lucide-react"
 
-const sports = [
-  { name: "Ping Pong", icon: CircleDot },
-  { name: "Calistenia", icon: Dumbbell },
-  { name: "Petanca", icon: Volleyball },
-]
+const sportIcons = {
+  "ping pong": CircleDot,
+  calistenia: Dumbbell,
+  petanca: Volleyball,
+} as const
 
-const neighborhoods = [
-  "Gràcia",
-  "Poblenou",
-  "Eixample",
-  "Sants",
-  "Barceloneta",
-  "Sant Antoni",
-]
+function normalizeText(value: string) {
+  return value
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+}
+
+function formatLabel(value: string) {
+  const normalized = normalizeText(value)
+
+  const knownLabels: Record<string, string> = {
+    gracia: "Gràcia",
+    "ping pong": "Ping Pong",
+    calistenia: "Calistenia",
+    petanca: "Petanca",
+  }
+
+  return (
+    knownLabels[normalized] ??
+    value.charAt(0).toLocaleUpperCase("es") + value.slice(1)
+  )
+}
 
 type FiltersProps = {
+  availableSports: string[]
+  availableNeighborhoods: string[]
   selectedSports: string[]
   selectedNeighborhoods: string[]
   onToggleSport: (sport: string) => void
@@ -26,6 +43,8 @@ type FiltersProps = {
 }
 
 export function Filters({
+  availableSports,
+  availableNeighborhoods,
   selectedSports,
   selectedNeighborhoods,
   onToggleSport,
@@ -51,16 +70,19 @@ export function Filters({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {sports.map((sport) => {
-            const Icon = sport.icon
-            const isSelected = selectedSports.includes(sport.name)
+          {availableSports.map((sport) => {
+            const Icon =
+              sportIcons[normalizeText(sport) as keyof typeof sportIcons] ??
+              CircleDot
+
+            const isSelected = selectedSports.includes(sport)
 
             return (
               <button
-                key={sport.name}
+                key={sport}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => onToggleSport(sport.name)}
+                onClick={() => onToggleSport(sport)}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ${
                   isSelected
                     ? "border-[#006b47] bg-[#006b47] text-white hover:bg-[#00875a]"
@@ -68,7 +90,7 @@ export function Filters({
                 }`}
               >
                 <Icon size={17} />
-                <span>{sport.name}</span>
+                <span>{formatLabel(sport)}</span>
               </button>
             )
           })}
@@ -81,8 +103,9 @@ export function Filters({
         </h2>
 
         <div className="flex flex-wrap gap-2">
-          {neighborhoods.map((neighborhood) => {
-            const isSelected = selectedNeighborhoods.includes(neighborhood)
+          {availableNeighborhoods.map((neighborhood) => {
+            const isSelected =
+              selectedNeighborhoods.includes(neighborhood)
 
             return (
               <button
@@ -96,7 +119,7 @@ export function Filters({
                     : "border-[#e5e7eb] bg-white text-[#626879] hover:border-[#006b47] hover:bg-[#f0eff5] hover:text-[#006b47]"
                 }`}
               >
-                {neighborhood}
+                {formatLabel(neighborhood)}
               </button>
             )
           })}
