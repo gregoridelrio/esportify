@@ -1,14 +1,14 @@
+"use client"
+
 import { Dumbbell, CircleDot, RotateCcw, Volleyball } from "lucide-react"
 
 const sports = [
-  { name: "Todos", count: 28, icon: null },
-  { name: "Ping Pong", count: 42, icon: CircleDot },
-  { name: "Calistenia", count: 31, icon: Dumbbell },
-  { name: "Petanca", count: 19, icon: Volleyball },
+  { name: "Ping Pong", icon: CircleDot },
+  { name: "Calistenia", icon: Dumbbell },
+  { name: "Petanca", icon: Volleyball },
 ]
 
 const neighborhoods = [
-  "Todos",
   "Gràcia",
   "Poblenou",
   "Eixample",
@@ -17,7 +17,21 @@ const neighborhoods = [
   "Sant Antoni",
 ]
 
-export function Filters() {
+type FiltersProps = {
+  selectedSports: string[]
+  selectedNeighborhoods: string[]
+  onToggleSport: (sport: string) => void
+  onToggleNeighborhood: (neighborhood: string) => void
+  onReset: () => void
+}
+
+export function Filters({
+  selectedSports,
+  selectedNeighborhoods,
+  onToggleSport,
+  onToggleNeighborhood,
+  onReset,
+}: FiltersProps) {
   return (
     <section aria-label="Filtros de pistas" className="space-y-6">
       <div>
@@ -28,6 +42,7 @@ export function Filters() {
 
           <button
             type="button"
+            onClick={onReset}
             className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#006b47] transition-colors duration-200 hover:underline"
           >
             <RotateCcw size={14} />
@@ -38,27 +53,22 @@ export function Filters() {
         <div className="flex flex-wrap gap-2">
           {sports.map((sport) => {
             const Icon = sport.icon
-            const isAll = sport.name === "Todos"
+            const isSelected = selectedSports.includes(sport.name)
 
             return (
               <button
                 key={sport.name}
                 type="button"
+                aria-pressed={isSelected}
+                onClick={() => onToggleSport(sport.name)}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ${
-                  isAll
+                  isSelected
                     ? "border-[#006b47] bg-[#006b47] text-white hover:bg-[#00875a]"
                     : "border-[#e5e7eb] bg-white text-[#131b2e] hover:border-[#006b47] hover:bg-[#f0eff5]"
                 }`}
               >
-                {Icon && <Icon size={17} />}
+                <Icon size={17} />
                 <span>{sport.name}</span>
-                <span
-                  className={`text-xs ${
-                    isAll ? "text-white/80" : "text-[#626879]"
-                  }`}
-                >
-                  {sport.count}
-                </span>
               </button>
             )
           })}
@@ -72,14 +82,16 @@ export function Filters() {
 
         <div className="flex flex-wrap gap-2">
           {neighborhoods.map((neighborhood) => {
-            const isAll = neighborhood === "Todos"
+            const isSelected = selectedNeighborhoods.includes(neighborhood)
 
             return (
               <button
                 key={neighborhood}
                 type="button"
+                aria-pressed={isSelected}
+                onClick={() => onToggleNeighborhood(neighborhood)}
                 className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-                  isAll
+                  isSelected
                     ? "border-[#006b47] bg-[#006b47] text-white hover:bg-[#00875a]"
                     : "border-[#e5e7eb] bg-white text-[#626879] hover:border-[#006b47] hover:bg-[#f0eff5] hover:text-[#006b47]"
                 }`}

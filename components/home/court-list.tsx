@@ -29,9 +29,16 @@ type CourtListProps = {
     longitude: number
   } | null
   searchTerm: string
+  selectedSports: string[]
+  selectedNeighborhoods: string[]
 }
 
-export function CourtList({ location, searchTerm }: CourtListProps) {
+export function CourtList({
+  location,
+  searchTerm,
+  selectedSports,
+  selectedNeighborhoods,
+}: CourtListProps) {
   const [courts, setCourts] = useState<Court[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -114,21 +121,45 @@ export function CourtList({ location, searchTerm }: CourtListProps) {
       })
     : courts
 
-  const filteredCourts = sortedCourts.filter((court) => {
-  const term = searchTerm.toLocaleLowerCase("es").trim()
 
-  if (!term) return true
+const normalizeText = (value: string) =>
+  value
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
 
-    return [
+const filteredCourts = sortedCourts.filter((court) => {
+  const term = normalizeText(searchTerm)
+
+  const matchesSearch =
+    !term ||
+    [
       court.name,
       court.sport,
       court.neighborhood,
       court.address,
       court.description,
     ].some((value) =>
-      value?.toLocaleLowerCase("es").includes(term),
+      value ? normalizeText(value).includes(term) : false,
     )
-  })
+
+  const matchesSport =
+    selectedSports.length === 0 ||
+    selectedSports.some(
+      (sport) => normalizeText(sport) === normalizeText(court.sport),
+    )
+
+  const matchesNeighborhood =
+    selectedNeighborhoods.length === 0 ||
+    selectedNeighborhoods.some(
+      (neighborhood) =>
+        court.neighborhood !== null &&
+        normalizeText(neighborhood) === normalizeText(court.neighborhood),
+    )
+
+  return matchesSearch && matchesSport && matchesNeighborhood
+})
 
   return (
     <section
