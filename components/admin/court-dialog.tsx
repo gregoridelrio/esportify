@@ -61,6 +61,52 @@ const initialForm: CourtFormData = {
   amenityIds: [],
 }
 
+async function compressImage(file: File): Promise<File> {
+  const image = await createImageBitmap(file)
+
+  const maxDimension = 1920
+  const scale = Math.min(
+    1,
+    maxDimension / Math.max(image.width, image.height)
+  )
+
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.round(image.width * scale)
+  canvas.height = Math.round(image.height * scale)
+
+  const context = canvas.getContext("2d")
+
+  if (!context) {
+    image.close()
+    throw new Error("No se pudo procesar la imagen.")
+  }
+
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  image.close()
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => {
+        if (result) {
+          resolve(result)
+        } else {
+          reject(new Error("No se pudo comprimir la imagen."))
+        }
+      },
+      "image/webp",
+      0.82
+    )
+  })
+
+  const fileName = file.name.replace(/\.[^/.]+$/, "")
+
+  return new File([blob], `${fileName}.webp`, {
+    type: "image/webp",
+    lastModified: Date.now(),
+  })
+}
+
+
 export function CourtDialog({
   open,
   onOpenChange,
@@ -149,41 +195,58 @@ export function CourtDialog({
     }))
   }
 
-  function handleImageSelection(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const files = Array.from(event.target.files ?? [])
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/avif",
-    ]
+async function handleImageSelection(
+  event: React.ChangeEvent<HTMLInputElement>
+) {
+  const input = event.currentTarget
+  const files = Array.from(input.files ?? [])
 
-    for (const file of files) {
-      if (!allowedTypes.includes(file.type)) {
-        setError(`El formato de ${file.name} no está permitido.`)
-        event.target.value = ""
-        return
-      }
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+  ]
 
+  for (const file of files) {
+    if (!allowedTypes.includes(file.type)) {
+      setError(`El formato de ${file.name} no está permitido.`)
+      input.value = ""
+      return
+    }
+  }
+
+  setError("")
+
+  try {
+    const compressedFiles = await Promise.all(
+      files.map((file) => compressImage(file))
+    )
+
+    for (const file of compressedFiles) {
       if (file.size > 5 * 1024 * 1024) {
-        setError(`${file.name} supera el límite de 5 MB.`)
-        event.target.value = ""
-        return
+        throw new Error(
+          `${file.name} sigue superando los 5 MB después de comprimirla.`
+        )
       }
     }
 
-    setError("")
-    setSelectedFiles((current) => [...current, ...files])
-    event.target.value = ""
+    setSelectedFiles((current) => [...current, ...compressedFiles])
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "No se pudieron procesar las fotografías."
+    )
+  } finally {
+    input.value = ""
   }
+}
 
 async function uploadCourtImages(courtId: string) {
   for (let index = 0; index < selectedFiles.length; index++) {
     const file = selectedFiles[index]
-    const fileExtension = file.name.split(".").pop()?.toLowerCase() || "jpg"
-    const filePath = `${courtId}/${crypto.randomUUID()}.${fileExtension}`
+    const filePath = `${courtId}/${crypto.randomUUID()}.webp`
 
     const { error: uploadError } = await supabase.storage
       .from("court-images")
