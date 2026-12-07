@@ -32,3 +32,16 @@ export type CourtImage = {
   alt_text: string | null
   display_order: number
 }
+
+export type Court = {
+  id: string
+  name: string
+  sport: string
+  neighborhood: string | null
+  address: string | null
+  latitude: number
+  longitude: number
+  description: string | null
+  amenities: string[]
+  imageUrl: string | null
+}

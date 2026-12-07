@@ -5,11 +5,17 @@ import { LocateFixed, Search } from "lucide-react"
 type SearchBarProps = {
   loading: boolean
   requestLocation: () => void
+  searchInput: string
+  onSearchInputChange: (value: string) => void
+  onSearch: () => void
 }
 
 export function SearchBar({
   loading,
   requestLocation,
+  searchInput,
+  onSearchInputChange,
+  onSearch,
 }: SearchBarProps) {
   return (
     <section id="buscar" aria-label="Buscar canchas" className="w-full">
@@ -19,6 +25,13 @@ export function SearchBar({
 
           <input
             type="search"
+            value={searchInput}
+            onChange={(event) => onSearchInputChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                onSearch()
+              }
+            }}
             placeholder="Busca un deporte, una cancha o un barrio..."
             aria-label="Busca un deporte, una cancha o un barrio"
             className="h-12 min-w-0 flex-1 bg-transparent text-sm text-[#131b2e] outline-none placeholder:text-[#858b99] sm:text-base"
@@ -40,8 +53,10 @@ export function SearchBar({
 
           <button
             type="button"
-            className="inline-flex min-w-0 cursor-pointer items-center justify-center rounded-xl bg-[#006b47] px-4 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#00875a] sm:px-5"
+            onClick={onSearch}
+            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#006b47] px-4 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#00875a] sm:px-5"
           >
+            <Search size={16} />
             Buscar
           </button>
         </div>

@@ -28,9 +28,10 @@ type CourtListProps = {
     latitude: number
     longitude: number
   } | null
+  searchTerm: string
 }
 
-export function CourtList({ location }: CourtListProps) {
+export function CourtList({ location, searchTerm }: CourtListProps) {
   const [courts, setCourts] = useState<Court[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -113,14 +114,35 @@ export function CourtList({ location }: CourtListProps) {
       })
     : courts
 
+  const filteredCourts = sortedCourts.filter((court) => {
+  const term = searchTerm.toLocaleLowerCase("es").trim()
+
+  if (!term) return true
+
+    return [
+      court.name,
+      court.sport,
+      court.neighborhood,
+      court.address,
+      court.description,
+    ].some((value) =>
+      value?.toLocaleLowerCase("es").includes(term),
+    )
+  })
+
   return (
     <section
       id="explorar"
       aria-labelledby="courts-heading"
       className="space-y-6"
     >
+      {filteredCourts.length === 0 && (
+        <p className="py-8 text-center text-sm text-[#626879]">
+          No se han encontrado pistas que coincidan con tu búsqueda.
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {sortedCourts.map((court) => {
+        {filteredCourts.map((court) => {
 
   return (
           <article
