@@ -272,13 +272,15 @@ const filteredCourts = sortedCourts.filter((court) => {
                       : "Pulsa Cerca de mí"}
                   </span>
 
-                  <button
-                    type="button"
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#eaedff] px-3.5 py-2 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#006b47] hover:text-white relative z-20"
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${court.latitude},${court.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#eaedff] px-3.5 py-2 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#006b47] hover:text-white"
                   >
                     <Navigation size={15} />
                     Cómo llegar
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>
