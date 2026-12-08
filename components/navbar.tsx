@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { Menu, Volleyball } from "lucide-react"
 import {
   Sheet,
@@ -17,6 +18,7 @@ const navigationLinks = [
 ]
 
 export function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   return (
     <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/90 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 md:px-10">
@@ -40,6 +42,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={() => setIsMenuOpen(false)}
               className="text-sm font-semibold text-gray-600 transition-colors hover:text-[#006b47]"
             >
               {link.label}
@@ -48,7 +51,7 @@ export function Navbar() {
         </nav>
 
         <div className="md:hidden">
-          <Sheet>
+          <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger
               aria-label="Abrir menú de navegación"
               className="inline-flex cursor-pointer items-center justify-center rounded-lg border-0 p-2 text-[#131b2e] outline-none transition-colors hover:bg-gray-100 active:bg-gray-200"
@@ -77,6 +80,7 @@ export function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
+                      onClick={() => setIsMenuOpen(false)}
                       className="rounded-lg px-3.5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-200/50 hover:text-[#006b47]"
                     >
                       {link.label}
