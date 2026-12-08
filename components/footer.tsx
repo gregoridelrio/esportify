@@ -33,7 +33,7 @@ export function Footer() {
   return (
     <footer className="mt-auto bg-[#272f43] text-white">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-10">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr] lg:gap-12">
           <div className="space-y-5">
             <Link href="/" className="inline-flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c3f400] text-[#161e00]">
@@ -59,84 +59,10 @@ export function Footer() {
 
           <div>
             <h3 className="mb-5 text-lg font-bold">
-              Deportes Urbanos
-            </h3>
-
-            <ul className="space-y-3 text-sm text-slate-200">
-              <li>
-                <Link
-                  href="/#explorar"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Ping Pong
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#explorar"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Calistenia
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#explorar"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Petanca
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-5 text-lg font-bold">
-              Directorio Barrios
-            </h3>
-
-            <ul className="space-y-3 text-sm text-slate-200">
-              <li>
-                <Link
-                  href="/#explorar"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Gracia
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#explorar"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Poblenou
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-5 text-lg font-bold">
               Información
             </h3>
 
             <ul className="space-y-3 text-sm text-slate-200">
-              <li>
-                <Link
-                  href="/about"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Sobre Esportify
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="transition-colors hover:text-[#c3f400]"
-                >
-                  Contacto
-                </Link>
-              </li>
               <li>
                 <Link
                   href="/privacy-policy"
@@ -165,7 +91,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openCookieSettings}
-                  className="transition-colors hover:text-[#c3f400]"
+                  className="transition-colors hover:text-[#c3f400] cursor-pointer"
                 >
                   Preferencias de cookies
                 </button>
@@ -183,7 +109,7 @@ export function Footer() {
           <div className="flex items-center gap-5 text-slate-200">
             <a
               aria-label="Repositorio de Esportify en GitHub"
-              href="https://github.com/gregoridelrio/esportify"
+              href="https://github.com/gregoridelrio/"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-[#c3f400]"
@@ -203,7 +129,7 @@ export function Footer() {
               type="button"
               aria-label="Compartir Esportify"
               onClick={handleShare}
-              className="transition-colors hover:text-[#c3f400]"
+              className="transition-colors hover:text-[#c3f400] cursor-pointer"
             >
               <Share2 className="h-5 w-5" />
             </button>
