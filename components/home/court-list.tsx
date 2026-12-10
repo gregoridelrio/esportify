@@ -47,6 +47,7 @@ export function CourtList({
   const [courts, setCourts] = useState<Court[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [visibleCount, setVisibleCount] = useState(3)
 
   useEffect(() => {
     async function fetchCourts() {
@@ -84,35 +85,49 @@ export function CourtList({
         }
       }
 
-    const mappedCourts = (data as Court[]).map((court) => ({
-      ...court,
-      imageUrl: firstImageByCourt.get(court.id) ?? null,
-    }))
+      const mappedCourts = ((data ?? []) as Court[]).map((court) => ({
+        ...court,
+        imageUrl: firstImageByCourt.get(court.id) ?? null,
+      }))
 
-    setCourts(mappedCourts)
+      setCourts(mappedCourts)
 
-    const availableSports = [
-      ...new Set(mappedCourts.map((court) => court.sport)),
-    ].sort((a, b) => a.localeCompare(b, "es"))
+      const availableSports = [
+        ...new Set(mappedCourts.map((court) => court.sport)),
+      ].sort((a, b) => a.localeCompare(b, "es"))
 
-    const availableNeighborhoods = [
-      ...new Set(
-        mappedCourts
-          .map((court) => court.neighborhood)
-          .filter((neighborhood): neighborhood is string => Boolean(neighborhood)),
-      ),
-    ].sort((a, b) => a.localeCompare(b, "es"))
+      const availableNeighborhoods = [
+        ...new Set(
+          mappedCourts
+            .map((court) => court.neighborhood)
+            .filter(
+              (neighborhood): neighborhood is string =>
+                Boolean(neighborhood),
+            ),
+        ),
+      ].sort((a, b) => a.localeCompare(b, "es"))
 
-    onAvailableFiltersChange(availableSports, availableNeighborhoods)
+      onAvailableFiltersChange(
+        availableSports,
+        availableNeighborhoods,
+      )
 
-    setLoading(false)
+      setLoading(false)
     }
 
     fetchCourts()
   }, [])
+
+  useEffect(() => {
+    setVisibleCount(3)
+  }, [searchTerm, selectedSports, selectedNeighborhoods])
+
   if (loading) {
     return (
-      <section id="explorar" className="py-8 text-center text-sm text-[#626879]">
+      <section
+        id="explorar"
+        className="py-8 text-center text-sm text-[#626879]"
+      >
         Cargando pistas...
       </section>
     )
@@ -120,11 +135,15 @@ export function CourtList({
 
   if (error) {
     return (
-      <section id="explorar" className="py-8 text-center text-sm text-red-600">
+      <section
+        id="explorar"
+        className="py-8 text-center text-sm text-red-600"
+      >
         {error}
       </section>
     )
   }
+
   const sortedCourts = location
     ? [...courts].sort((a, b) => {
         const distanceA = calculateDistance(location, {
@@ -141,45 +160,47 @@ export function CourtList({
       })
     : courts
 
+  const normalizeText = (value: string) =>
+    value
+      .toLocaleLowerCase("es")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
 
-const normalizeText = (value: string) =>
-  value
-    .toLocaleLowerCase("es")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
+  const filteredCourts = sortedCourts.filter((court) => {
+    const term = normalizeText(searchTerm)
 
-const filteredCourts = sortedCourts.filter((court) => {
-  const term = normalizeText(searchTerm)
+    const matchesSearch =
+      !term ||
+      [
+        court.name,
+        court.sport,
+        court.neighborhood,
+        court.address,
+        court.description,
+      ].some((value) =>
+        value ? normalizeText(value).includes(term) : false,
+      )
 
-  const matchesSearch =
-    !term ||
-    [
-      court.name,
-      court.sport,
-      court.neighborhood,
-      court.address,
-      court.description,
-    ].some((value) =>
-      value ? normalizeText(value).includes(term) : false,
-    )
+    const matchesSport =
+      selectedSports.length === 0 ||
+      selectedSports.some(
+        (sport) => normalizeText(sport) === normalizeText(court.sport),
+      )
 
-  const matchesSport =
-    selectedSports.length === 0 ||
-    selectedSports.some(
-      (sport) => normalizeText(sport) === normalizeText(court.sport),
-    )
+    const matchesNeighborhood =
+      selectedNeighborhoods.length === 0 ||
+      selectedNeighborhoods.some(
+        (neighborhood) =>
+          court.neighborhood !== null &&
+          normalizeText(neighborhood) ===
+            normalizeText(court.neighborhood),
+      )
 
-  const matchesNeighborhood =
-    selectedNeighborhoods.length === 0 ||
-    selectedNeighborhoods.some(
-      (neighborhood) =>
-        court.neighborhood !== null &&
-        normalizeText(neighborhood) === normalizeText(court.neighborhood),
-    )
+    return matchesSearch && matchesSport && matchesNeighborhood
+  })
 
-  return matchesSearch && matchesSport && matchesNeighborhood
-})
+  const visibleCourts: Court[] = filteredCourts.slice(0, visibleCount)
 
   return (
     <section
@@ -192,33 +213,32 @@ const filteredCourts = sortedCourts.filter((court) => {
           No se han encontrado pistas que coincidan con tu búsqueda.
         </p>
       )}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredCourts.map((court) => {
 
-  return (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {visibleCourts.map((court) => (
           <article
             key={court.id}
             className="group relative flex flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
           >
-          <div className="relative aspect-[16/10] overflow-hidden bg-[#eaedff]">
-            {court.imageUrl ? (
-              <img
-                src={court.imageUrl}
-                alt={`Fotografía de ${court.name}`}
-                className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                <MapPin
-                  size={40}
-                  strokeWidth={1.3}
-                  className="text-[#006b47]/50"
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#eaedff]">
+              {court.imageUrl ? (
+                <img
+                  src={court.imageUrl}
+                  alt={`Fotografía de ${court.name}`}
+                  className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-              </div>
-            )}
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  <MapPin
+                    size={40}
+                    strokeWidth={1.3}
+                    className="text-[#006b47]/50"
+                  />
+                </div>
+              )}
 
               <span className="absolute left-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#131b2e] shadow-sm backdrop-blur">
                 {court.neighborhood}
@@ -253,7 +273,10 @@ const filteredCourts = sortedCourts.filter((court) => {
                       key={amenity}
                       className="inline-flex items-center gap-1"
                     >
-                      <Droplets size={14} className="text-[#006b47]" />
+                      <Droplets
+                        size={14}
+                        className="text-[#006b47]"
+                      />
                       {amenity}
                     </span>
                   ))}
@@ -284,15 +307,27 @@ const filteredCourts = sortedCourts.filter((court) => {
                 </div>
               </div>
             </div>
+
             <Link
               href={`/courts/${court.id}`}
               aria-label={`Ver detalles de ${court.name}`}
               className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b47]"
             />
           </article>
-        )
-})}
+        ))}
       </div>
+
+      {filteredCourts.length > visibleCount && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((current) => current + 3)}
+            className="rounded-xl bg-[#006b47] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#005239] cursor-pointer"
+          >
+            Cargar más canchas
+          </button>
+        </div>
+      )}
     </section>
   )
 }
