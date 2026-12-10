@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Esportify
+
+Esportify is a personal project designed to help people discover free public outdoor sports facilities in Barcelona.
+
+The application allows visitors to explore sports facilities, search and filter them by sport or neighborhood, and view their locations.
+
+## Features
+
+- Browse free public sports facilities in Barcelona.
+- Search facilities by name.
+- Filter by sport and neighborhood.
+- Load more results progressively.
+- Sort facilities by distance when location access is enabled.
+- View detailed information about each facility.
+- View facility locations using Google Maps, loaded on demand after consent.
+- Cookie consent management.
+- Administrative dashboard to manage facilities, sports, neighborhoods, and images.
+
+## Sports
+
+- Table tennis
+- Calisthenics
+- Petanque
+
+## Tech Stack
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Supabase (Database, Authentication and Storage)
+- Google Maps
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- A Supabase project
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/gregoridelrio/esportify.git
+cd esportify
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the project root and add your Supabase credentials:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+Never commit your `.env.local` file or expose private credentials.
+
+### Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+## Project Status
 
-To learn more about Next.js, take a look at the following resources:
+Esportify is a personal portfolio and learning project. Its first version focuses on discovering and viewing free public outdoor sports facilities in Barcelona.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is currently not distributed under an open-source license.
